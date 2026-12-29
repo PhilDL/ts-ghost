@@ -158,4 +158,17 @@ describe("parseBrowseParams", () => {
       ),
     ).toThrow();
   });
+
+  test("should accept a filter that starts with a parenthesized group", () => {
+    const result = parseBrowseParams({ filter: "(foo:bar,bar:baz)+baz:true" }, simplifiedSchema);
+    expect(result).toStrictEqual({ filter: "(foo:bar,bar:baz)+baz:true" });
+  });
+
+  test("should validate fields between multiple [...] lists", () => {
+    expect(() => parseBrowseParams({ filter: "foo:[a,b]+bazbaz:[x]" }, simplifiedSchema)).toThrow();
+    expect(() => parseBrowseParams({ filter: "foo:[a,b]+bazbaz:1+bar:[c]" }, simplifiedSchema)).toThrow();
+    expect(parseBrowseParams({ filter: "foo:[a,b]+bar:[c]" }, simplifiedSchema)).toStrictEqual({
+      filter: "foo:[a,b]+bar:[c]",
+    });
+  });
 });
