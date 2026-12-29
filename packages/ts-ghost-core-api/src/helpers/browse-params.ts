@@ -130,8 +130,9 @@ export const parseBrowseParams = <P, Shape extends z.ZodRawShape, IncludeShape e
         .string()
         .superRefine((val, ctx) => {
           const filterPredicates = val
-            .replace(/ *\[[^)]*\] */g, "")
-            .split(/[+(,]+(?=(?:[^']*'[^']*')*[^']*$)/);
+            .replace(/ *\[[^\]]*\] */g, "")
+            .split(/[+(),]+(?=(?:[^']*'[^']*')*[^']*$)/)
+            .filter((predicate) => predicate !== "");
           for (const filterPredicate of filterPredicates) {
             const field = filterPredicate.split(":")[0].split(".")[0];
             if (!keys.includes(field)) {
